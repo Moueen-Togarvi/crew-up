@@ -92,6 +92,23 @@ export function MessagesView() {
     }
   }, [activeId])
 
+  // Serverless hosts (e.g. Vercel) can't run the socket service, so poll while it is offline.
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      if (getSocket().connected || document.hidden) return
+      try {
+        const { conversations } = await api<{ conversations: ConversationSummary[] }>('/api/messages/conversations')
+        setConvos(conversations)
+        if (!activeId) return
+        const { conversation } = await api<{ conversation: { messages: ChatMessage[] } }>(`/api/messages/conversations/${activeId}`)
+        setMessages(conversation.messages)
+      } catch {
+        // try again on the next tick
+      }
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [activeId])
+
   // --- Real-time socket.io subscription (replaces 8s polling) ---
   useEffect(() => {
     const socket = getSocket()

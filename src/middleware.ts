@@ -50,7 +50,8 @@ export function middleware(request: NextRequest) {
   const { method } = request
 
   if (MUTATION_METHODS.includes(method)) {
-    const allowed = buildAllowedOrigins()
+    // Same-origin requests are fine on any deployment URL (e.g. Vercel previews)
+    const allowed = [...buildAllowedOrigins(), request.nextUrl.origin]
     const origin = request.headers.get('origin')
     const referer = request.headers.get('referer')
 

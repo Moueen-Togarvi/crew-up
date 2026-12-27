@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 
-/** Generate a cryptographically random CSRF state token and store it in sessionStorage */
+/** Generate a cryptographically random CSRF state token and keep it in a short-lived cookie */
 function generateState(): string {
   const array = new Uint8Array(32)
   crypto.getRandomValues(array)
@@ -31,7 +31,7 @@ export function GoogleLoginButton({ onLogin }: { onLogin?: () => void }) {
   }, [error, toast])
 
   const handleGoogleLogin = async () => {
-    const clientId = process.env.GOOGLE_CLIENT_ID
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
     const redirectUri = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/auth/oauth/google/callback`
     const scope = 'email profile'
 
@@ -46,11 +46,7 @@ export function GoogleLoginButton({ onLogin }: { onLogin?: () => void }) {
 
     // Generate and store a CSRF state token
     const state = generateState()
-    try {
-      sessionStorage.setItem('oauth_state', state)
-    } catch {
-      /* sessionStorage not available */
-    }
+    document.cookie = `oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`
 
     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
       new URLSearchParams({

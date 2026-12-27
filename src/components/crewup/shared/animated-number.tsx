@@ -65,48 +65,41 @@ function AnimatedNumberInner({
 }) {
   const [display, setDisplay] = useState(0)
   const ref = useRef<HTMLSpanElement | null>(null)
-  const startedRef = useRef(false)
-
   useEffect(() => {
     const el = ref.current
     if (!el) return
 
+    let frame = 0
     const startAnim = () => {
-      if (startedRef.current) return
-      startedRef.current = true
       const start = performance.now()
-      const from = 0
-      const to = value
       const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / duration)
+        const t = Math.max(0, Math.min(1, (now - start) / duration))
         // easeOutCubic
-        const eased = 1 - Math.pow(1 - t, 3)
-        setDisplay(from + (to - from) * eased)
-        if (t < 1) requestAnimationFrame(tick)
-        else setDisplay(to)
+        setDisplay(value * (1 - Math.pow(1 - t, 3)))
+        if (t < 1) frame = requestAnimationFrame(tick)
       }
-      requestAnimationFrame(tick)
+      frame = requestAnimationFrame(tick)
     }
 
     // Use IntersectionObserver to trigger when scrolled into view
     if (typeof IntersectionObserver === 'undefined') {
       startAnim()
-      return
+      return () => cancelAnimationFrame(frame)
     }
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            startAnim()
-            io.disconnect()
-            break
-          }
+        if (entries.some((entry) => entry.isIntersecting)) {
+          startAnim()
+          io.disconnect()
         }
       },
       { threshold: 0.4 }
     )
     io.observe(el)
-    return () => io.disconnect()
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [value, duration])
 
   const formatted = format ? format(display) : display.toLocaleString('en-US', {

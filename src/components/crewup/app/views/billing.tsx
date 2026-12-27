@@ -158,7 +158,7 @@ export function BillingView() {
           <Badge variant="secondary" className="gap-1"><Lock className="h-3 w-3" /> Secure</Badge>
         </div>
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Shield className="h-3.5 w-3.5 text-emerald-500" /> Payments are processed securely by Stripe. We never store your card details.
+          <Shield className="h-3.5 w-3.5 text-emerald-500" /> Demo billing: no real payments are taken and no card details are collected.
         </p>
       </Card>
 

@@ -39,7 +39,7 @@ export function Hero() {
 
       {/* Right side absolute full-bleed image with explicit z-index to guarantee visibility */}
       <div 
-        className="absolute inset-y-0 right-0 w-full lg:w-[50vw] z-0"
+        className="absolute inset-y-0 right-0 z-0 hidden w-[50vw] lg:block"
         style={{ 
           WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 25%, black 90%, transparent 100%)',
           maskImage: 'linear-gradient(to right, transparent 0%, black 25%, black 90%, transparent 100%)' 
@@ -126,7 +126,7 @@ export function Hero() {
               <Stat icon={Briefcase} value={<><AnimatedNumber value={stats.jobs} />+</>} label="Open jobs" />
               <Stat icon={Users} value={<><AnimatedNumber value={stats.subcontractors} />+</>} label="Subcontractors" />
               <Stat icon={Building2} value={<><AnimatedNumber value={stats.contractors} />+</>} label="Contractors" />
-              <Stat icon={DollarSign} value={<><AnimatedNumber value={240} format={(n) => `$${Math.round(n)}M`} />+</>} label="Work posted" />
+              <Stat icon={DollarSign} value={<><AnimatedNumber value={stats.bids} />+</>} label="Bids placed" />
             </div>
           </div>
 

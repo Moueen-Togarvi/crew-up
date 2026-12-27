@@ -79,7 +79,7 @@ export function Pricing() {
           ))}
         </div>
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          All plans include secure Stripe-powered billing. Cancel anytime.
+          Demo billing: no real payments are taken.
         </p>
       </div>
     </section>

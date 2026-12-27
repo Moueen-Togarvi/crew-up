@@ -13,7 +13,7 @@ const testimonials = [
     ring: 'ring-primary/30',
   },
   {
-    quote: 'As a roofing sub, I used to chase leads constantly. Now the jobs come to me. I&apos;ve closed four contracts in six weeks.',
+    quote: 'As a roofing sub, I used to chase leads constantly. Now the jobs come to me. I’ve closed four contracts in six weeks.',
     name: 'Priya Shah',
     role: 'Owner, Peak Roofing Solutions',
     rating: 5,

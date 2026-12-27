@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
     })
 
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      // Same reply as success, so this can't be used to discover accounts
+      return NextResponse.json({ success: true, message: 'Password reset email sent' })
     }
 
     const resetToken = generateResetToken()

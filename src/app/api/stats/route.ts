@@ -1,15 +1,13 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getSession } from '@/lib/auth'
+
+// Read the database per request, not at build time
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const session = await getSession()
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
+  // Public: only aggregate counts, shown on the landing page
   const [jobs, subcontractors, contractors, bids] = await Promise.all([
-    db.job.count(),
+    db.job.count({ where: { status: 'OPEN' } }),
     db.user.count({ where: { role: 'SUBCONTRACTOR' } }),
     db.user.count({ where: { role: 'CONTRACTOR' } }),
     db.bid.count(),

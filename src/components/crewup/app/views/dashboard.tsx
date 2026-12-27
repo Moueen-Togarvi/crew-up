@@ -7,7 +7,6 @@ import type { JobWithRelations, PublicUser, BidWithUser } from '@/lib/constants'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import { UserAvatar } from '@/components/crewup/shared/user-avatar'
 import { TradeBadge, StatusBadge, UrgencyBadge, VerifiedBadge } from '@/components/crewup/shared/badges'
 import { Rating } from '@/components/crewup/shared/rating'
@@ -113,16 +112,16 @@ export function DashboardView() {
 
   const stats = isContractor
     ? [
-        { label: 'Open jobs', value: String(openJobs), numericValue: openJobs, icon: Briefcase, color: 'text-primary', gradient: 'from-primary/15 to-primary/5', progress: Math.round((openJobs / totalJobs) * 100) },
-        { label: 'Active bids', value: String(totalBids), numericValue: totalBids, icon: TrendingUp, color: 'text-amber-600', gradient: 'from-amber-400/20 to-amber-500/5', progress: Math.min(100, totalBids * 10) },
-        { label: 'Assigned', value: String(assignedJobs), numericValue: assignedJobs, icon: CheckCircle2, color: 'text-emerald-600', gradient: 'from-emerald-400/20 to-emerald-500/5', progress: Math.round((assignedJobs / totalJobs) * 100) },
-        { label: 'Pipeline value', value: formatMoney(pipelineValue), numericValue: pipelineValue, icon: DollarSign, color: 'text-rose-600', gradient: 'from-rose-400/20 to-rose-500/5', format: (n: number) => formatMoney(n), progress: Math.min(100, Math.round(pipelineValue / 500000 * 100)) },
+        { label: 'Open jobs', value: String(openJobs), numericValue: openJobs, icon: Briefcase, color: 'text-primary', gradient: 'from-primary/15 to-primary/5' },
+        { label: 'Active bids', value: String(totalBids), numericValue: totalBids, icon: TrendingUp, color: 'text-amber-600', gradient: 'from-amber-400/20 to-amber-500/5' },
+        { label: 'Assigned', value: String(assignedJobs), numericValue: assignedJobs, icon: CheckCircle2, color: 'text-emerald-600', gradient: 'from-emerald-400/20 to-emerald-500/5' },
+        { label: 'Pipeline value', value: formatMoney(pipelineValue), numericValue: pipelineValue, icon: DollarSign, color: 'text-rose-600', gradient: 'from-rose-400/20 to-rose-500/5', format: (n: number) => formatMoney(n) },
       ]
     : [
-        { label: 'Active bids', value: String(myBids.length), numericValue: myBids.length, icon: TrendingUp, color: 'text-primary', gradient: 'from-primary/15 to-primary/5', progress: Math.min(100, myBids.length * 12) },
-        { label: 'Pending', value: String(pendingBids), numericValue: pendingBids, icon: Clock, color: 'text-amber-600', gradient: 'from-amber-400/20 to-amber-500/5', progress: myBids.length > 0 ? Math.round((pendingBids / myBids.length) * 100) : 0 },
-        { label: 'Accepted', value: String(acceptedBids), numericValue: acceptedBids, icon: CheckCircle2, color: 'text-emerald-600', gradient: 'from-emerald-400/20 to-emerald-500/5', progress: myBids.length > 0 ? Math.round((acceptedBids / myBids.length) * 100) : 0 },
-        { label: 'Jobs done', value: String(user.jobsCompleted), numericValue: user.jobsCompleted, icon: Briefcase, color: 'text-rose-600', gradient: 'from-rose-400/20 to-rose-500/5', progress: Math.min(100, user.jobsCompleted * 5) },
+        { label: 'Active bids', value: String(myBids.length), numericValue: myBids.length, icon: TrendingUp, color: 'text-primary', gradient: 'from-primary/15 to-primary/5' },
+        { label: 'Pending', value: String(pendingBids), numericValue: pendingBids, icon: Clock, color: 'text-amber-600', gradient: 'from-amber-400/20 to-amber-500/5' },
+        { label: 'Accepted', value: String(acceptedBids), numericValue: acceptedBids, icon: CheckCircle2, color: 'text-emerald-600', gradient: 'from-emerald-400/20 to-emerald-500/5' },
+        { label: 'Jobs done', value: String(user.jobsCompleted), numericValue: user.jobsCompleted, icon: Briefcase, color: 'text-rose-600', gradient: 'from-rose-400/20 to-rose-500/5' },
       ]
 
   return (
@@ -223,7 +222,7 @@ export function DashboardView() {
                 <div className={cn('absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity group-hover:opacity-100', s.gradient)} />
                 <div className="relative">
                   <div className="flex items-center justify-between">
-                    <span className={cn('grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br text-white', s.gradient)}>
+                    <span className={cn('grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br', s.gradient, s.color)}>
                       <s.icon className="h-4 w-4" />
                     </span>
                     <Badge variant="secondary" className="text-[10px] font-normal">{s.label}</Badge>
@@ -232,14 +231,6 @@ export function DashboardView() {
                     <p className="text-2xl font-extrabold tracking-tight">
                       <AnimatedNumber value={s.numericValue} format={s.format} />
                     </p>
-                  </div>
-                  {/* Progress bar */}
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
-                      <span>Progress</span>
-                      <span>{s.progress}%</span>
-                    </div>
-                    <Progress value={s.progress} className="h-1.5" />
                   </div>
                 </div>
               </Card>
@@ -250,7 +241,7 @@ export function DashboardView() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main column */}
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           {isContractor ? (
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-border p-5">

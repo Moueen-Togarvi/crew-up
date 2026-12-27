@@ -5,11 +5,11 @@ import { ShieldCheck, CreditCard, MessagesSquare, BarChart3, Users, Bell, MapPin
 const features = [
   { icon: ShieldCheck, title: 'Verified crews', desc: 'Every Pro subcontractor is identity-verified with work history and ratings you can trust.', color: 'text-emerald-500' },
   { icon: MessagesSquare, title: 'Built-in messaging', desc: 'Chat with crews in-app, share job details, and keep every conversation organized.', color: 'text-primary' },
-  { icon: CreditCard, title: 'Stripe payments', desc: 'Subscribe, upgrade, and manage billing securely with industry-leading payments.', color: 'text-amber-500' },
+  { icon: CreditCard, title: 'Simple plans', desc: 'Start free and upgrade to Pro or Enterprise when your pipeline grows.', color: 'text-amber-500' },
   { icon: BarChart3, title: 'Pipeline dashboard', desc: 'Track jobs, bids, and active engagements in one clean command center.', color: 'text-rose-500' },
   { icon: Users, title: 'Crew management', desc: 'Build a roster of go-to subcontractors and rehire the ones who deliver.', color: 'text-orange-500' },
   { icon: Bell, title: 'Instant alerts', desc: 'Get notified the moment a relevant job is posted or a bid comes in.', color: 'text-amber-600' },
-  { icon: MapPin, title: 'Location-aware', desc: 'Filter jobs and crews by city and state so you only see what&apos;s in range.', color: 'text-emerald-600' },
+  { icon: MapPin, title: 'Location-aware', desc: 'Filter jobs and crews by city and state so you only see what’s in range.', color: 'text-emerald-600' },
   { icon: BadgeCheck, title: 'Reviews & reputation', desc: 'Build a track record. Reviews feed your rating and help you win more work.', color: 'text-orange-600' },
 ]
 

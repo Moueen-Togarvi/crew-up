@@ -18,7 +18,7 @@ async function fetchGoogleCerts(): Promise<JsonWebKey[]> {
   return jwks.keys
 }
 
-async function verifyGoogleIdToken(idToken: string): Promise<{ email: string; name: string; picture?: string } | null> {
+async function verifyGoogleIdToken(idToken: string): Promise<{ email: string; name: string; picture?: string; emailVerified: boolean } | null> {
   try {
     // Decode header to get key ID
     const parts = idToken.split('.')
@@ -65,6 +65,7 @@ async function verifyGoogleIdToken(idToken: string): Promise<{ email: string; na
       email: payload.email,
       name: payload.name,
       picture: payload.picture,
+      emailVerified: payload.email_verified === true,
     }
   } catch {
     return null
@@ -82,7 +83,7 @@ export async function GET(req: NextRequest) {
 
   try {
     // Validate state parameter to prevent CSRF
-    if (!state || state.length < 16) {
+    if (!state || state.length < 16 || state !== req.cookies.get('oauth_state')?.value) {
       return NextResponse.redirect(new URL('/?error=oauth_error', req.url))
     }
 
@@ -111,7 +112,7 @@ export async function GET(req: NextRequest) {
     // Verify the ID token using Google's public keys
     const decoded = await verifyGoogleIdToken(idToken)
 
-    if (!decoded || !decoded.email || !decoded.name) {
+    if (!decoded || !decoded.emailVerified || !decoded.email || !decoded.name) {
       throw new Error('Invalid Google OAuth response')
     }
 
@@ -144,7 +145,7 @@ export async function GET(req: NextRequest) {
     await setSessionCookie(token)
 
     // Redirect to dashboard
-    return NextResponse.redirect(new URL('/dashboard', req.url))
+    return NextResponse.redirect(new URL('/', req.url))
   } catch (error) {
     console.error('Google OAuth error:', error)
     return NextResponse.redirect(new URL('/?error=oauth_failed', req.url))
