@@ -5,6 +5,21 @@ import { signSession, setSessionCookie } from '@/lib/auth'
 import { toPublicUser } from '@/lib/serialize'
 import { rateLimit } from '@/lib/rate-limit'
 import { loginSchema } from '@/lib/validations'
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/lib/demo-accounts'
+
+// Creates or restores a demo account when it is used with the demo password.
+async function ensureDemoAccount(email: string, password: string) {
+  const demo = DEMO_ACCOUNTS.find((a) => a.email === email)
+  if (!demo || !DEMO_PASSWORD || password !== DEMO_PASSWORD) return
+  const existing = await db.user.findUnique({ where: { email } })
+  if (existing?.emailVerified && (await bcrypt.compare(password, existing.passwordHash))) return
+  const account = { passwordHash: await bcrypt.hash(password, 12), emailVerified: new Date() }
+  await db.user.upsert({
+    where: { email },
+    update: account,
+    create: { ...account, email, name: demo.name, role: demo.role },
+  })
+}
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
@@ -21,7 +36,13 @@ export async function POST(req: NextRequest) {
     }
     const { email, password } = parsed.data
 
-    const user = await db.user.findUnique({ where: { email: email.toLowerCase().trim() } })
+    const normalizedEmail = email.toLowerCase().trim()
+    if (!DEMO_PASSWORD && normalizedEmail.endsWith('@demo.local')) {
+      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 })
+    }
+    await ensureDemoAccount(normalizedEmail, password)
+
+    const user = await db.user.findUnique({ where: { email: normalizedEmail } })
     if (!user) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 })
     }
